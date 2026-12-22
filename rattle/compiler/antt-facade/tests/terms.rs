@@ -360,6 +360,29 @@ fn a_macros_variable_is_refused_in_a_pattern() {
     assert_refused(matching("Nat.suc $n"), SNIPPET, "match anything");
 }
 
+/// A `$name` in a tuple's or a record's pattern that a `let`, a `λ` or a `do` binds would be bound afresh there too,
+/// and the macro's value dropped. A plain name that a `let` binds may be the macro's variable.
+#[test]
+fn a_macros_variable_is_refused_in_a_binders_pattern() {
+    let checked = |text: &str| {
+        let mut module = Module::default();
+        let body = let_number("$n", 1, snippet(text));
+        module.define("it", natural(), body, false, 0);
+        check(module, "")
+    };
+
+    checked("let (m , rest) : ℕ × ℕ = (2 , 3) in m + $n").unwrap();
+    checked("let $n : ℕ = 2 in $n").unwrap();
+    for text in [
+        "let ($n , rest) : ℕ × ℕ = (2 , 3) in $n",
+        "let first : ℕ × ℕ → ℕ = λ ($n , rest). $n in first (2 , 3)",
+        "let record { a = $n; b = rest } : record { a : ℕ; b : ℕ } = record { a = 2; b = 3 } in $n",
+        "do let ($n , rest) : ℕ × ℕ = (2 , 3)\n   $n",
+    ] {
+        assert_refused(checked(text), SNIPPET, "match anything");
+    }
+}
+
 #[test]
 fn a_snippets_lines_line_up_with_its_column() {
     for column in [0, 8] {
