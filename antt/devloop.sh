@@ -59,6 +59,9 @@ export CARGO_TARGET_DIR="${ISOLATED}/target" CARGO_BUILD_BUILD_DIR="${ISOLATED}/
 # gate never reads artifacts another build wrote nor litters ~/.cache/antt
 export ANTT_CACHE_DIR="${ISOLATED}/antt-cache"
 rm -rf "${ANTT_CACHE_DIR}"
+# With DEVLOOP_TARGET_DIR inside the checkout, a test's project lies in this repository. The first `antt check` of one
+# would write the notes that the root lacks, and tell of them in the standard error that a test compares.
+export ANTT_NO_PROJECT_YAML=1
 echo "== build dirs: ${ISOLATED}"
 
 LANDING=""

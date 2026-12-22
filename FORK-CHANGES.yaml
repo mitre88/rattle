@@ -99,7 +99,7 @@ files:
   - {"path": "antt/crates/antt/tests/cli_streams_that_cannot_be_written.rs", "change": "edited", "why": "Skip the `/dev/full` and `ulimit -v` cases on macOS; Windows: leave out the case that needs a shell, and write an editor's URI (#289)"}
   - {"path": "antt/devloop.sh", "change": "edited", "why": "`DEVLOOP_SERIAL=1`, so the landing gate fits a 16 GB free runner"}
   - {"path": "antt/docs/README.md", "change": "edited", "why": "Index rows for the macOS build page, the first-proof tutorial and the Windows build id"}
-  - {"path": "antt/devloop.sh", "change": "edited", "why": "`DEVLOOP_SERIAL=1`, so the landing gate fits a 16 GB free runner; a Miri record as `miri.sh` writes it in this tree is taken"}
+  - {"path": "antt/devloop.sh", "change": "edited", "why": "`DEVLOOP_SERIAL=1`, so the landing gate fits a 16 GB free runner; a Miri record as `miri.sh` writes it in this tree is taken; no project notes from the tests' checks"}
   - {"path": "antt/docs/README.md", "change": "edited", "why": "Index rows for the macOS build page and the first-proof tutorial"}
   - {"path": "antt/tools/long-mismatches/long_mismatches.py", "change": "edited", "why": "Self-test stand-ins signalled by a marker file, not an environment variable"}
   - {"path": "antt/tools/paste-back/paste_back.py", "change": "edited", "why": "Same as above"}
@@ -233,7 +233,7 @@ files:
   - {"path": "antt/crates/antt/tests/cli_no_huge_pages.rs", "change": "edited", "why": "Only on Linux: it reads `/proc` (#289)"}
   - {"path": "antt/crates/antt/tests/cli_opened_field_cache.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
   - {"path": "antt/crates/antt/tests/cli_print_json.rs", "change": "edited", "why": "Windows: compare paths with `/`; leave out a path and a command line longer than it takes (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_progress.rs", "change": "edited", "why": "Windows: leave out the tests that need a pseudo-terminal (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_progress.rs", "change": "edited", "why": "Windows: leave out the tests that need a pseudo-terminal (#289); check without the project notes, which only the first run would tell of"}
   - {"path": "antt/crates/antt/tests/cli_summary.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
   - {"path": "antt/crates/antt/tests/cli_unused_use.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
   - {"path": "antt/crates/antt/tests/common/consumer.rs", "change": "edited", "why": "Windows: make the link to this tree there too (#289)"}

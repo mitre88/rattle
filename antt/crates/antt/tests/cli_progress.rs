@@ -74,6 +74,8 @@ impl Project {
             .env("TERM", "xterm")
             .env_remove("CI")
             .env_remove("ANTT_CACHE_DEBUG")
+            // (the first check in a checkout would tell of the notes that it adds, and the second would not)
+            .env("ANTT_NO_PROJECT_YAML", "1")
             .envs(env.iter().copied())
             .output()
             .expect("it runs");
