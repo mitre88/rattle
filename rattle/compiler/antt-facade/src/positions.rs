@@ -9,8 +9,11 @@ use std::ops::RangeInclusive;
 use antt_elab::cst::Cst;
 use antt_elab::cst::Decl;
 use antt_elab::cst::Expr;
+use antt_elab::cst::ExprId;
 use antt_elab::cst::Item;
 use antt_elab::cst::LamBinder;
+use antt_elab::cst::LetLhs;
+use antt_elab::cst::Stmt;
 use antt_elab::layout::layout;
 use antt_elab::parse::parse;
 use antt_elab::token::TokIx;
@@ -58,11 +61,11 @@ fn outer_part(head: &str) -> Option<&str> {
     head.strip_prefix('.').or(head.strip_suffix('.'))
 }
 
-/// Whether the left side of one of the term's cases has a `$name`, which it would then bind afresh. A term
-/// that doesn't parse may have one.
+/// Whether one of the term's patterns has a `$name`, which it would then bind afresh: the left side of a case, or
+/// a tuple's or a record's pattern that a `let`, a `λ` or a `do` binds ([`patterns_in`]). A term that doesn't parse
+/// may have one.
 pub(crate) fn has_dollar_pattern(snippet: &Snippet, stack: StackBudget) -> bool {
-    let may_have = snippet.text.contains('$') && snippet.text.contains('↦');
-    may_have && read_dollar_pattern(snippet, stack).unwrap_or(true)
+    snippet.text.contains('$') && read_dollar_pattern(snippet, stack).unwrap_or(true)
 }
 
 fn read_dollar_pattern(snippet: &Snippet, stack: StackBudget) -> Option<bool> {
@@ -175,17 +178,55 @@ fn read_arguments(file: &str, head: &str, index: usize, stack: StackBudget) -> O
     Some(found)
 }
 
-/// The tokens of each case's left side.
+/// The tokens of each of the term's patterns: the left side of each case, and each part of a tuple's or a
+/// record's pattern that a `λ`, a `let` or a `do` binds.
 fn patterns_in(tree: &Cst) -> Vec<RangeInclusive<u32>> {
-    let mut found = Vec::new();
+    let mut patterns: Vec<ExprId> = Vec::new();
     for expr in tree.exprs() {
-        let Expr::Seq(items) = expr else { continue };
-        for item in items.iter() {
-            if let Item::Elim { cases, .. } = item {
-                let sides = cases.cases.iter().map(|it| tree.expr_toks(it.lhs));
-                found.extend(sides.map(|(first, last)| first.0..=last.0));
+        match expr {
+            Expr::Seq(items) => {
+                for item in items.iter() {
+                    if let Item::Elim { cases, .. } = item {
+                        patterns.extend(cases.cases.iter().map(|it| it.lhs));
+                    }
+                }
             }
+            Expr::Lam { binders, .. } => patterns.extend(binders.iter().flat_map(binders_pattern)),
+            Expr::Let { lhs, .. } => patterns.extend(lets_pattern(lhs)),
+            Expr::Do(block) => {
+                for statement in &block.items {
+                    match statement {
+                        Stmt::Bind { binder, .. } => patterns.extend(binders_pattern(binder)),
+                        Stmt::Let { lhs, .. } => patterns.extend(lets_pattern(lhs)),
+                        Stmt::Expr(_) => {}
+                    }
+                }
+            }
+            _ => {}
         }
     }
-    found
+    let sides = patterns.into_iter().map(|it| tree.expr_toks(it));
+    sides.map(|(first, last)| first.0..=last.0).collect()
+}
+
+/// The parts of a λ's binder, or a `do`'s, that are patterns: a tuple's components or a record's fields' values,
+/// with a type or without. A plain name, or one in braces, is a binder of its own, not a pattern.
+fn binders_pattern(binder: &LamBinder) -> Vec<ExprId> {
+    match binder {
+        LamBinder::Tuple { elems, .. } => elems.clone(),
+        LamBinder::Record { fields, .. } => fields.iter().map(|it| it.val).collect(),
+        LamBinder::Annotated { pat, .. } => pat.parts().collect(),
+        LamBinder::Name(_) | LamBinder::Underscore(_) | LamBinder::Implicit { .. } | LamBinder::Typed(_) => {
+            Vec::new()
+        }
+    }
+}
+
+/// The parts of a `let`'s left side that are patterns, as [`binders_pattern`].
+fn lets_pattern(lhs: &LetLhs) -> Vec<ExprId> {
+    match lhs {
+        LetLhs::Tuple { elems, .. } => elems.clone(),
+        LetLhs::Record { fields, .. } => fields.iter().map(|it| it.val).collect(),
+        LetLhs::Name(_) | LetLhs::Instance(_) => Vec::new(),
+    }
 }
