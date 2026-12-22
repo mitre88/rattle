@@ -718,3 +718,10 @@ files:
   - {"path": "antt/crates/antt-elab/src/scope/decls.rs", "change": "edited", "why": "Refuse fixity lines in mutual blocks for late-brought operators not declared there (R89)"}
   - {"path": "rattle/reference/mounts/syntax_types/src/Lib.antt", "change": "edited", "why": "The copy of the parser's item parts has `BeforeBound`, as the compiler does (#1061)"}
   - {"path": "rattle/reference/mounts/generate.sh", "change": "edited", "why": "Runs with any awk and sed, so CI and a Mac can run its --check"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/src/walk/arith/limbs.rt", "change": "edited", "why": "A sum with a number reads as a difference, and the flag of the first limb starts a chain of differences (anthropics/rattle#1447)"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/specs/Rules/Limbing.antt", "change": "edited", "why": "`Less`, what the parts of a difference say of its word (anthropics/rattle#1447)"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/LimbWords.antt", "change": "edited", "why": "A number that is added takes away what gives 2 ^ 64 with it (anthropics/rattle#1447)"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/Limbing.antt", "change": "edited", "why": "The rules of differences take `Less` (anthropics/rattle#1447)"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/proofs/Answers/Walk/Arith/Limbs.antt", "change": "edited", "why": "The goals of `less_by` (anthropics/rattle#1447)"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/choosing/joins.rt", "change": "edited", "why": "The second limb of a long difference is two steps (anthropics/rattle#1447)"}
+  - {"path": "rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/numbers/words.rt", "change": "edited", "why": "The second limb of a long difference (anthropics/rattle#1447)"}
