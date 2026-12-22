@@ -302,7 +302,8 @@ fn taken(w: &mut Walk, dest: Dest, a: Operand, sum: Operand) -> Option<Operand>
     Some(both(w, dest, true, x, of.x, flag))
 }
 
-/// `(a - b) - c`, where `c` is the carry of a step.
+/// `(a - b) - c`, where `c` is the carry of a step, or a test made it and a line above asked if `a`
+/// is below `b`.
 fn taken_twice(w: &mut Walk, dest: Dest, d: Operand, c: Operand) -> Option<Operand>
     requires {
         WalkOk w.old × Aimed (out_of w.old) dest × Live (out_of w.old) d × Live (out_of w.old) c
@@ -310,7 +311,10 @@ fn taken_twice(w: &mut Walk, dest: Dest, d: Operand, c: Operand) -> Option<Opera
     ensures { LimbRule w.old w.new dest Size.S64 BinOp.Sub d c result }
 {
     let of = less_by(w, d)?;
-    if !is_bit(w, c) || !is_carry(w, c) {
+    if !is_bit(w, c) {
+        return None;
+    }
+    if !is_carry(w, c) && !(below(w, c).is_some() && was_tested(w, of.x, of.y)) {
         return None;
     }
     let Operand::Reg { reg: x } = of.x else {
