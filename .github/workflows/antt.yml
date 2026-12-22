@@ -244,6 +244,8 @@ jobs:
           else
             python3 -B .github/scripts/functionality_checklist.py --check
           fi
+      - name: The reference's copies of the compiler's types are current (MISTAKES.yaml reference-copies-stale)
+        run: rattle/reference/mounts/generate.sh --check
       - name: Every relative Markdown link points at a file that exists
         run: python3 .github/scripts/md_links.py
       - name: Unit tests for the repo-check scripts

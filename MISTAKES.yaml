@@ -2,6 +2,9 @@ schema: mistakes
 document: MISTAKES
 # key -> the checks that fail if the mistake returns (test:PATH::NAME, gate:PATH, lint:PATH, workflow:PATH, RT-/OPT- id)
 enforcement:
+  reference-copies-stale:
+  - workflow:.github/workflows/antt.yml
+  - gate:rattle/reference/mounts/generate.sh
   workflow-lint-only-in-ci:
   - workflow:.github/workflows/antt.yml
   - gate:tools/hooks/pre-commit
@@ -428,3 +431,7 @@ lessons:
     cause: The UI, cloud and accelerator tables on openrattle.org had one row and cells such as "86 of 120 features", so nobody could see which features work, on which platform, and which are still being built (the owner, 22 Dec 2026)
     prevention: Every checklist row gets its own row in a table made from the checklist, the UI table has a column for each platform, a grid has at least five rows, a cell that disagrees with its checklist row is refused, and a long grid is one table for each topic, never one table in a box that scrolls
     guards: [.github/scripts/test_support_matrix.py every-feature and cannot-disagree tests in the repo checks job, support_matrix.py --check]
+  reference-copies-stale:
+    cause: "A rollup gave the compiler's enum `Part` a variant and left its copy in rattle/reference/mounts as it was; stage 1 of bootstrap.sh compares the two first, so main no longer built from source, and no check said so (#1261, 22 Dec 2026)"
+    prevention: the repo checks job runs rattle/reference/mounts/generate.sh --check, which needs only a shell and takes under a second
+    guards: [rattle/reference/mounts/generate.sh --check in the repo checks job]
